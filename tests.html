@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tests – Doppelaufstellung</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+    #status { font-size: 1.25rem; font-weight: 700; }
+    .ok { color: #00703c; }
+    .failed { color: #c0392b; }
+    @media (prefers-color-scheme: dark) { .ok { color: #3fb57a; } .failed { color: #ff6b5b; } }
+    ul { list-style: none; padding: 0; }
+  </style>
+</head>
+<body>
+  <h1>Tests</h1>
+  <p id="status">Running tests …</p>
+  <ul id="results"></ul>
+  <p><a href="./">Back to the app</a></p>
+  <script src="logic.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

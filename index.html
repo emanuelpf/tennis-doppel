@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#005c32" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111814" media="(prefers-color-scheme: dark)">
+  <title>Doppelaufstellung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Doppelaufstellung</h1>
+
+    <section aria-labelledby="players-title">
+      <div class="row">
+        <h2 id="players-title">Spieler laut Meldung</h2>
+        <button type="button" id="clear-names" class="text-button">Leeren</button>
+      </div>
+      <ol class="inputs">
+        <li><label for="player-1" class="rank">1</label><input id="player-1" data-rank="1" type="text" placeholder="Spieler 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
+        <li><label for="player-2" class="rank">2</label><input id="player-2" data-rank="2" type="text" placeholder="Spieler 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
+        <li><label for="player-3" class="rank">3</label><input id="player-3" data-rank="3" type="text" placeholder="Spieler 3" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
+        <li><label for="player-4" class="rank">4</label><input id="player-4" data-rank="4" type="text" placeholder="Spieler 4" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
+        <li><label for="player-5" class="rank">5</label><input id="player-5" data-rank="5" type="text" placeholder="Spieler 5" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
+        <li><label for="player-6" class="rank">6</label><input id="player-6" data-rank="6" type="text" placeholder="Spieler 6" autocomplete="off" autocapitalize="words" enterkeyhint="done"></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Erlaubte Aufstellungen</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
