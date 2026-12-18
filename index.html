@@ -15,9 +15,10 @@
 
     <section aria-labelledby="players-title">
       <div class="row">
-        <h2 id="players-title">Spieler laut Meldung</h2>
+        <h2 id="players-title">Wer spielt Doppel?</h2>
         <button type="button" id="clear-all" class="text-button">Leeren</button>
       </div>
+      <p class="hint">6 Spieler in Meldereihenfolge eintragen.<br>Optional: Vorhand- (VH) oder Rückhandseite (RH) wählen.</p>
       <ol class="inputs">
         <li><label for="player-1" class="rank">1</label><input id="player-1" data-rank="1" type="text" placeholder="Spieler 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-2" class="rank">2</label><input id="player-2" data-rank="2" type="text" placeholder="Spieler 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
@@ -28,18 +29,25 @@
       </ol>
     </section>
 
-    <section aria-labelledby="fixed-pairs-title">
-      <h2 id="fixed-pairs-title">Feste Paare</h2>
-      <p class="hint" id="fixed-pairs-hint" role="status"></p>
-      <ul class="fixed-pairs" id="fixed-pairs"></ul>
-      <div class="choices" id="pair-choices" role="group" aria-labelledby="fixed-pairs-title"></div>
-    </section>
+    <div id="names-missing" hidden>
+      <p class="hint" id="names-missing-hint" role="status"></p>
+      <button type="button" id="skip-names" class="secondary-button">Ohne Namen weiter</button>
+    </div>
 
-    <section aria-labelledby="results-title">
-      <h2 id="results-title">Erlaubte Aufstellungen</h2>
-      <p class="summary" id="summary" aria-live="polite"></p>
-      <div id="results"></div>
-    </section>
+    <div id="lineups" hidden>
+      <section aria-labelledby="fixed-pairs-title">
+        <h2 id="fixed-pairs-title" tabindex="-1">Optional: Feste Paare wählen</h2>
+        <p class="hint" id="fixed-pairs-hint" role="status"></p>
+        <ul class="fixed-pairs" id="fixed-pairs"></ul>
+        <div class="choices" id="pair-choices" role="group" aria-labelledby="fixed-pairs-title"></div>
+      </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Erlaubte Aufstellungen</h2>
+        <p class="summary" id="summary" aria-live="polite"></p>
+        <div id="results"></div>
+      </section>
+    </div>
   </main>
 
   <script src="logic.js"></script>
