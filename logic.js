@@ -136,6 +136,43 @@
     return result;
   }
 
+  const FOREHAND = 'forehand';
+  const BACKHAND = 'backhand';
+
+  /** Sides by rank order; null means the player plays both sides. */
+  function sanitizeSides(value) {
+    return RANKS.map((_, i) => {
+      const side = Array.isArray(value) ? value[i] : null;
+      return side === FOREHAND || side === BACKHAND ? side : null;
+    });
+  }
+
+  /** The side both players of a pair are set to, or null if they fit together. */
+  function sharedSide(pair, sides) {
+    const [a, b] = pair.map((rank) => sides[rank - 1]);
+    return a === b ? a : null;
+  }
+
+  /** No two players of the same side together, except in a fixed pair. */
+  function sidesFit(pairing, sides, fixedPairs) {
+    return pairing.every((pair) =>
+      sharedSide(pair, sides) === null || fixedPairs.some((fixed) => containsPairs([pair], [fixed])));
+  }
+
+  /**
+   * Finds the side with too many players to pair up everyone outside the fixed pairs.
+   * Returns null if a fitting pairing exists, otherwise the side, its players and
+   * all players outside the fixed pairs.
+   */
+  function findSideConflict(sides, fixedPairs) {
+    const free = RANKS.filter((rank) => !fixedPairs.flat().includes(rank));
+    for (const side of [FOREHAND, BACKHAND]) {
+      const players = free.filter((rank) => sides[rank - 1] === side);
+      if (players.length > free.length / 2) return { side, players, free };
+    }
+    return null;
+  }
+
   global.Lineups = {
     RANKS,
     NOT_IN_LAST_PAIR,
@@ -150,5 +187,11 @@
     evaluateAll,
     containsPairs,
     sanitizeFixedPairs,
+    FOREHAND,
+    BACKHAND,
+    sanitizeSides,
+    sharedSide,
+    sidesFit,
+    findSideConflict,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

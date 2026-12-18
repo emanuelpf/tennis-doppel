@@ -4,6 +4,11 @@
 
   const NAMES_KEY = 'tennis-doppel:names';
   const FIXED_PAIRS_KEY = 'tennis-doppel:fixed-pairs';
+  const SIDES_KEY = 'tennis-doppel:sides';
+  const SIDE_OPTIONS = [
+    { side: Lineups.FOREHAND, short: 'VH', label: 'Vorhand' },
+    { side: Lineups.BACKHAND, short: 'RH', label: 'Rückhand' },
+  ];
   const RANKS = Lineups.RANKS;
   const EVALUATIONS = Lineups.evaluateAll();
 
@@ -16,6 +21,7 @@
 
   let names = loadNames();
   let fixedPairs = Lineups.sanitizeFixedPairs(load(FIXED_PAIRS_KEY));
+  let sides = Lineups.sanitizeSides(load(SIDES_KEY));
   let selectedRank = null; // first player of a pair that is being picked
 
   // ---------- Storage (convenience only, errors are ignored) ----------
@@ -44,9 +50,14 @@
     return names.some((n) => n.trim() !== '');
   }
 
+  function hasSides() {
+    return sides.some((side) => side !== null);
+  }
+
   function saveAll() {
     save(NAMES_KEY, names, !hasNames());
     save(FIXED_PAIRS_KEY, fixedPairs, fixedPairs.length === 0);
+    save(SIDES_KEY, sides, !hasSides());
   }
 
   // ---------- Helpers ----------
@@ -72,6 +83,36 @@
 
   function playerLabel(rank) {
     return el('span', 'player', [el('span', 'rank', [rank]), el('span', 'player-name', [displayName(rank)])]);
+  }
+
+  function sideLabel(side) {
+    return SIDE_OPTIONS.find((option) => option.side === side).label;
+  }
+
+  // ---------- Sides ----------
+
+  const sideButtons = inputs.flatMap((input, i) => {
+    const buttons = SIDE_OPTIONS.map(({ side, short, label }) => {
+      const button = el('button', 'side', [short]);
+      button.type = 'button';
+      button.title = label;
+      button.addEventListener('click', () => {
+        sides[i] = sides[i] === side ? null : side;
+        saveAll();
+        render();
+      });
+      return { button, index: i, side, label };
+    });
+    const group = el('div', 'sides', buttons.map(({ button }) => button));
+    input.after(group);
+    return buttons;
+  });
+
+  function renderSides() {
+    sideButtons.forEach(({ button, index, side, label }) => {
+      button.setAttribute('aria-pressed', String(sides[index] === side));
+      button.setAttribute('aria-label', displayName(RANKS[index]) + ': ' + label);
+    });
   }
 
   // ---------- Fixed pairs ----------
@@ -123,8 +164,12 @@
       remove.type = 'button';
       remove.setAttribute('aria-label', joinList(pair.map(displayName)) + ' lösen');
       remove.addEventListener('click', () => removeFixedPair(pair));
+      const shared = Lineups.sharedSide(pair, sides);
       return el('li', 'fixed-pair', [
-        el('span', 'players', [playerLabel(pair[0]), '+', playerLabel(pair[1])]),
+        el('span', 'players', [
+          playerLabel(pair[0]), '+', playerLabel(pair[1]),
+          ...(shared ? [el('span', 'shared-side', ['beide ' + sideLabel(shared)])] : []),
+        ]),
         remove,
       ]);
     }));
@@ -182,11 +227,37 @@
     return count === 1 ? '1 Aufstellung' : count + ' Aufstellungen';
   }
 
+  /** Explains why no pairing fits the sides and what to change. */
+  function conflictText({ side, players, free }) {
+    const label = sideLabel(side);
+    if (free.length === 2) {
+      return joinList(players.map(displayName)) + ' spielen beide ' + label +
+        '. Nimm bei einem die Seite heraus oder löse ein festes Paar.';
+    }
+    const pairCount = free.length / 2;
+    const excess = players.length - pairCount;
+    const who = free.length === RANKS.length
+      ? players.length + ' Spieler spielen ' + label + ', es gibt aber nur '
+      : players.length + ' der übrigen ' + free.length + ' Spieler spielen ' + label + ', für sie gibt es aber nur ';
+    const remedy = excess === 1
+      ? 'einem die Seite heraus oder lege zwei von ihnen als festes Paar fest.'
+      : ['zwei', 'drei'][excess - 2] + ' die Seite heraus.';
+    return who + pairCount + ' Doppel. Nimm bei mindestens ' + remedy;
+  }
+
   function renderResults() {
+    const conflict = Lineups.findSideConflict(sides, fixedPairs);
+    if (conflict) {
+      summary.textContent = 'Keine passende Paarung';
+      results.replaceChildren(el('p', 'card conflict', [conflictText(conflict)]));
+      return;
+    }
+
     // Cards keep their number from the full list, so a pairing is always called the same.
     const visible = EVALUATIONS
       .map((evaluation, i) => ({ evaluation, number: i + 1 }))
-      .filter(({ evaluation }) => Lineups.containsPairs(evaluation.pairs, fixedPairs));
+      .filter(({ evaluation: { pairs } }) =>
+        Lineups.containsPairs(pairs, fixedPairs) && Lineups.sidesFit(pairs, sides, fixedPairs));
     const lineupCount = visible.reduce((total, { evaluation }) => total + evaluation.count, 0);
     const filtered = visible.length < EVALUATIONS.length;
     summary.textContent = (filtered ? visible.length + ' von ' : '') + EVALUATIONS.length +
@@ -195,6 +266,7 @@
   }
 
   function render() {
+    renderSides();
     renderFixedPairs();
     renderResults();
   }
@@ -217,9 +289,10 @@
   });
 
   document.getElementById('clear-all').addEventListener('click', () => {
-    if (!hasNames() && fixedPairs.length === 0 && selectedRank === null) return;
-    if (!confirm('Alle Namen und festen Paare löschen?')) return;
+    if (!hasNames() && !hasSides() && fixedPairs.length === 0 && selectedRank === null) return;
+    if (!confirm('Alle Namen, Seiten und festen Paare löschen?')) return;
     names = RANKS.map(() => '');
+    sides = RANKS.map(() => null);
     fixedPairs = [];
     selectedRank = null;
     inputs.forEach((input) => { input.value = ''; });

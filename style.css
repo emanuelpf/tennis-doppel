@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* Name inputs */
-.inputs { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.inputs { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .inputs li { display: flex; align-items: center; gap: 0.6rem; }
 .inputs .rank { font-size: 1rem; min-width: 2rem; height: 2rem; }
 .inputs input {
@@ -104,6 +104,22 @@ button { font: inherit; color: inherit; }
   color: var(--text);
 }
 .inputs input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+
+/* Forehand/backhand toggle */
+.sides { display: flex; flex-shrink: 0; gap: 0.25rem; }
+.side {
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* Fixed pairs */
 .hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0.6rem; }
@@ -121,7 +137,8 @@ button { font: inherit; color: inherit; }
   border: 1px solid var(--accent);
   border-radius: var(--radius);
 }
-.fixed-pair .players { gap: 0.15rem 0.5rem; }
+.fixed-pair .players { gap: 0.15rem 0.5rem; align-items: center; padding: 0.4rem 0; }
+.shared-side { color: var(--muted); font-size: 0.85rem; }
 
 .remove {
   flex-shrink: 0;
@@ -149,9 +166,9 @@ button { font: inherit; color: inherit; }
 }
 .choice .player { display: flex; }
 .choice .player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.side[aria-pressed="true"], .choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 
-.remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side:focus-visible, .remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Results */
 .summary { font-weight: 600; margin: 0.4rem 0 0.75rem; }
@@ -164,6 +181,8 @@ button { font: inherit; color: inherit; }
   border-radius: var(--radius);
   padding: 0.75rem 0.85rem;
 }
+
+.conflict { margin: 0; }
 
 .card-header {
   display: flex;
