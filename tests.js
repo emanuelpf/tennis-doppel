@@ -174,6 +174,66 @@
     assertEqual(clean('x'), []);
   });
 
+  // ---------- Sides ----------
+  const F = Lineups.FOREHAND, B = Lineups.BACKHAND;
+
+  function withSides(sides, fixedPairs = []) {
+    return withFixedPairs(fixedPairs).filter((e) => Lineups.sidesFit(e.pairs, sides, fixedPairs));
+  }
+
+  // All 3^6 = 729 ways to set forehand, backhand or neither for 6 players.
+  function allSideCombinations() {
+    let result = [[]];
+    for (let i = 0; i < 6; i++) {
+      result = result.flatMap((sides) => [null, F, B].map((side) => [...sides, side]));
+    }
+    return result;
+  }
+
+  test('no sides set: all 15 pairings remain', () => {
+    assertEqual(withSides([null, null, null, null, null, null]).length, 15);
+  });
+
+  test('3 forehand and 3 backhand players: 6 pairings, all mixed', () => {
+    const remaining = withSides([F, F, F, B, B, B]);
+    assertEqual(remaining.length, 6);
+    remaining.forEach((e) => e.pairs.forEach((p) => assert(p[0] <= 3 && p[1] >= 4, lineupKey(e.pairs))));
+  });
+
+  test('two forehand players: only the 3 pairings with both together are gone', () => {
+    assertEqual(withSides([F, F, null, null, null, null]).length, 12);
+  });
+
+  test('a fixed pair may share a side, the others may not', () => {
+    const remaining = withSides([F, F, F, F, null, null], [[1, 2]]);
+    assertEqual(remaining.length, 2);
+    remaining.forEach((e) => assert(!Lineups.containsPairs(e.pairs, [[3, 4]]), lineupKey(e.pairs)));
+  });
+
+  test('conflict names the side, its players and everyone not in a fixed pair', () => {
+    assertEqual(Lineups.findSideConflict([F, F, F, F, null, B], []),
+      { side: F, players: [1, 2, 3, 4], free: [1, 2, 3, 4, 5, 6] });
+    assertEqual(Lineups.findSideConflict([F, null, B, B, B, null], [[1, 2]]),
+      { side: B, players: [3, 4, 5], free: [3, 4, 5, 6] });
+    assertEqual(Lineups.findSideConflict([F, F, F, B, B, B], []), null);
+  });
+
+  test('conflict is reported exactly when no pairing fits, for all side combinations', () => {
+    const combinations = allSideCombinations();
+    [[], [[1, 2]], [[2, 5]], [[1, 4], [2, 6]]].forEach((fixedPairs) => {
+      const candidates = withFixedPairs(fixedPairs);
+      combinations.forEach((sides) => {
+        const possible = candidates.some((e) => Lineups.sidesFit(e.pairs, sides, fixedPairs));
+        assertEqual(Lineups.findSideConflict(sides, fixedPairs) === null, possible, JSON.stringify({ sides, fixedPairs }));
+      });
+    });
+  });
+
+  test('sanitizeSides keeps valid sides and drops everything else', () => {
+    assertEqual(Lineups.sanitizeSides([F, B, 'x', 1, null]), [F, B, null, null, null, null]);
+    assertEqual(Lineups.sanitizeSides(null), [null, null, null, null, null, null]);
+  });
+
   // ---------- Output ----------
   const failed = results.filter((r) => !r.ok);
   const status = document.getElementById('status');
