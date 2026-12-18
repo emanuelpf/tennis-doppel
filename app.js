@@ -307,6 +307,13 @@
     });
   });
 
+  const helpToggle = document.getElementById('help-toggle');
+  helpToggle.addEventListener('click', () => {
+    const help = document.getElementById('help');
+    help.hidden = !help.hidden;
+    helpToggle.setAttribute('aria-expanded', String(!help.hidden));
+  });
+
   document.getElementById('skip-names').addEventListener('click', () => {
     revealed = true;
     saveAll();
