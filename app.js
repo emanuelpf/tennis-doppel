@@ -5,6 +5,7 @@
   const NAMES_KEY = 'tennis-doppel:names';
   const FIXED_PAIRS_KEY = 'tennis-doppel:fixed-pairs';
   const SIDES_KEY = 'tennis-doppel:sides';
+  const REVEALED_KEY = 'tennis-doppel:revealed';
   const SIDE_OPTIONS = [
     { side: Lineups.FOREHAND, short: 'VH', label: 'Vorhand' },
     { side: Lineups.BACKHAND, short: 'RH', label: 'Rückhand' },
@@ -13,6 +14,9 @@
   const EVALUATIONS = Lineups.evaluateAll();
 
   const inputs = Array.from(document.querySelectorAll('[data-rank]'));
+  const namesMissing = document.getElementById('names-missing');
+  const namesMissingHint = document.getElementById('names-missing-hint');
+  const lineups = document.getElementById('lineups');
   const fixedPairsHint = document.getElementById('fixed-pairs-hint');
   const fixedPairsList = document.getElementById('fixed-pairs');
   const pairChoices = document.getElementById('pair-choices');
@@ -22,6 +26,8 @@
   let names = loadNames();
   let fixedPairs = Lineups.sanitizeFixedPairs(load(FIXED_PAIRS_KEY));
   let sides = Lineups.sanitizeSides(load(SIDES_KEY));
+  // Once shown, the lineups stay visible while names are edited, until everything is cleared.
+  let revealed = load(REVEALED_KEY) === true || missingNames() === 0 || fixedPairs.length > 0;
   let selectedRank = null; // first player of a pair that is being picked
 
   // ---------- Storage (convenience only, errors are ignored) ----------
@@ -46,8 +52,12 @@
     return RANKS.map((_, i) => (Array.isArray(stored) && typeof stored[i] === 'string' ? stored[i] : ''));
   }
 
+  function missingNames() {
+    return names.filter((n) => n.trim() === '').length;
+  }
+
   function hasNames() {
-    return names.some((n) => n.trim() !== '');
+    return missingNames() < names.length;
   }
 
   function hasSides() {
@@ -58,6 +68,7 @@
     save(NAMES_KEY, names, !hasNames());
     save(FIXED_PAIRS_KEY, fixedPairs, fixedPairs.length === 0);
     save(SIDES_KEY, sides, !hasSides());
+    save(REVEALED_KEY, true, !revealed);
   }
 
   // ---------- Helpers ----------
@@ -153,7 +164,7 @@
       const rest = RANKS.filter((rank) => !fixedPairs.flat().includes(rank));
       return 'Damit spielen auch ' + joinList(rest.map(displayName)) + ' zusammen.';
     }
-    return fixedPairs.length === 0 ? 'Zwei Spieler antippen, die zusammen spielen sollen.' : '';
+    return fixedPairs.length === 0 ? 'Zwei Spieler antippen, die unbedingt zusammen spielen sollen.' : '';
   }
 
   function renderFixedPairs() {
@@ -265,7 +276,14 @@
     results.replaceChildren(...visible.map(({ evaluation, number }) => renderCard(evaluation, number)));
   }
 
+  function renderNamesMissing() {
+    namesMissing.hidden = revealed;
+    lineups.hidden = !revealed;
+    namesMissingHint.textContent = 'Noch ' + missingNames() + ' Namen eintragen, dann erscheinen die Aufstellungen.';
+  }
+
   function render() {
+    renderNamesMissing();
     renderSides();
     renderFixedPairs();
     renderResults();
@@ -277,6 +295,7 @@
     input.value = names[i];
     input.addEventListener('input', () => {
       names[i] = input.value;
+      if (missingNames() === 0) revealed = true;
       saveAll();
       render();
     });
@@ -288,13 +307,22 @@
     });
   });
 
+  document.getElementById('skip-names').addEventListener('click', () => {
+    revealed = true;
+    saveAll();
+    render();
+    // The tapped button disappears: move focus to what has just appeared.
+    document.getElementById('fixed-pairs-title').focus({ preventScroll: true });
+  });
+
   document.getElementById('clear-all').addEventListener('click', () => {
-    if (!hasNames() && !hasSides() && fixedPairs.length === 0 && selectedRank === null) return;
-    if (!confirm('Alle Namen, Seiten und festen Paare löschen?')) return;
+    const hasInput = hasNames() || hasSides() || fixedPairs.length > 0;
+    if (hasInput && !confirm('Alle Namen, Seiten und festen Paare löschen?')) return;
     names = RANKS.map(() => '');
     sides = RANKS.map(() => null);
     fixedPairs = [];
     selectedRank = null;
+    revealed = false;
     inputs.forEach((input) => { input.value = ''; });
     saveAll();
     render();
