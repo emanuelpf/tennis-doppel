@@ -1,13 +1,13 @@
 # tennis-doppel
 
-Zeigt für ein Tennis-Mannschaftsspiel alle erlaubten Doppelaufstellungen.
+Zeigt für ein Tennis-Mannschaftsspiel alle möglichen Doppelaufstellungen.
 
 **App:** https://emanuelpf.github.io/tennis-doppel/
 
 Die 6 Doppelspieler werden in der Reihenfolge der Mannschaftsmeldung eingegeben (Platzziffer 1–6).
 Regeln: Die Summe der Platzziffern eines Doppels darf nicht größer sein als die des folgenden Doppels,
 bei gleicher Summe ist die Reihenfolge frei. Die Nr. 1 darf nicht im dritten Doppel spielen.
-Das ergibt 15 Paarungen bzw. 22 erlaubte Aufstellungen.
+Das ergibt 15 Paarungen bzw. 22 mögliche Aufstellungen.
 
 Feste Paare: Spieler, die zusammen spielen sollen, lassen sich als Paar festlegen.
 Angezeigt werden dann nur noch die dazu passenden Aufstellungen.
