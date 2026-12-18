@@ -135,6 +135,45 @@
     assertEqual(Lineups.evaluateAll().filter((e) => e.tieGroups.length > 0).length, 5);
   });
 
+  // ---------- Fixed pairs ----------
+  function withFixedPairs(fixedPairs) {
+    return Lineups.evaluateAll().filter((e) => Lineups.containsPairs(e.pairs, fixedPairs));
+  }
+
+  test('no fixed pairs: all 15 pairings remain', () => {
+    assertEqual(withFixedPairs([]).length, 15);
+  });
+
+  test('one fixed pair: exactly 3 pairings remain, for every pair', () => {
+    for (let a = 1; a <= 6; a++) {
+      for (let b = a + 1; b <= 6; b++) {
+        const remaining = withFixedPairs([[a, b]]);
+        assertEqual(remaining.length, 3, a + '+' + b);
+        remaining.forEach((e) => assert(e.pairs.some((p) => p[0] === a && p[1] === b), a + '+' + b));
+      }
+    }
+  });
+
+  test('two fixed pairs: exactly 1 pairing remains, third pair follows', () => {
+    const remaining = withFixedPairs([[1, 4], [2, 6]]);
+    assertEqual(remaining.length, 1);
+    assertEqual(remaining[0].pairs, [[1, 4], [2, 6], [3, 5]]);
+  });
+
+  test('order within a fixed pair does not matter', () => {
+    assertEqual(withFixedPairs([[4, 1]]), withFixedPairs([[1, 4]]));
+  });
+
+  test('sanitizeFixedPairs keeps valid pairs and drops everything else', () => {
+    const clean = Lineups.sanitizeFixedPairs;
+    assertEqual(clean([[4, 1], [2, 6]]), [[1, 4], [2, 6]]);
+    assertEqual(clean([[1, 2], [2, 3]]), [[1, 2]], 'player used twice');
+    assertEqual(clean([[1, 1], [0, 3], [2, 7], ['1', 2], [1], null]), [], 'invalid pairs');
+    assertEqual(clean([[1, 2], [3, 4], [5, 6]]), [[1, 2], [3, 4]], 'at most two');
+    assertEqual(clean(null), []);
+    assertEqual(clean('x'), []);
+  });
+
   // ---------- Output ----------
   const failed = results.filter((r) => !r.ok);
   const status = document.getElementById('status');

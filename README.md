@@ -9,6 +9,9 @@ Regeln: Die Summe der Platzziffern eines Doppels darf nicht größer sein als di
 bei gleicher Summe ist die Reihenfolge frei. Die Nr. 1 darf nicht im dritten Doppel spielen.
 Das ergibt 15 Paarungen bzw. 22 erlaubte Aufstellungen.
 
-Die eingegebenen Namen werden nur lokal im Browser gespeichert.
+Feste Paare: Spieler, die zusammen spielen sollen, lassen sich als Paar festlegen.
+Angezeigt werden dann nur noch die dazu passenden Aufstellungen.
+
+Namen und feste Paare werden nur lokal im Browser gespeichert.
 
 Tests: [`tests.html`](tests.html) im Browser öffnen.

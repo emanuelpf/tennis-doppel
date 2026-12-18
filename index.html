@@ -16,7 +16,7 @@
     <section aria-labelledby="players-title">
       <div class="row">
         <h2 id="players-title">Spieler laut Meldung</h2>
-        <button type="button" id="clear-names" class="text-button">Leeren</button>
+        <button type="button" id="clear-all" class="text-button">Leeren</button>
       </div>
       <ol class="inputs">
         <li><label for="player-1" class="rank">1</label><input id="player-1" data-rank="1" type="text" placeholder="Spieler 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
@@ -26,6 +26,13 @@
         <li><label for="player-5" class="rank">5</label><input id="player-5" data-rank="5" type="text" placeholder="Spieler 5" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-6" class="rank">6</label><input id="player-6" data-rank="6" type="text" placeholder="Spieler 6" autocomplete="off" autocapitalize="words" enterkeyhint="done"></li>
       </ol>
+    </section>
+
+    <section aria-labelledby="fixed-pairs-title">
+      <h2 id="fixed-pairs-title">Feste Paare</h2>
+      <p class="hint" id="fixed-pairs-hint" role="status"></p>
+      <ul class="fixed-pairs" id="fixed-pairs"></ul>
+      <div class="choices" id="pair-choices" role="group" aria-labelledby="fixed-pairs-title"></div>
     </section>
 
     <section aria-labelledby="results-title">

@@ -112,9 +112,35 @@
     return pairings(players).map(evaluate).sort(compareEvaluations);
   }
 
+  /** With this many fixed pairs the remaining pair follows automatically. */
+  const MAX_FIXED_PAIRS = RANKS.length / 2 - 1;
+
+  /** Does the pairing contain every one of the given pairs? */
+  function containsPairs(pairing, fixedPairs) {
+    return fixedPairs.every(([a, b]) =>
+      pairing.some((pair) => pair.includes(a) && pair.includes(b)));
+  }
+
+  /** Keeps only usable pairs from untrusted input: known ranks, each used once. */
+  function sanitizeFixedPairs(value) {
+    if (!Array.isArray(value)) return [];
+    const used = new Set();
+    const result = [];
+    value.forEach((pair) => {
+      if (result.length === MAX_FIXED_PAIRS) return;
+      if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]) return;
+      if (!pair.every((rank) => RANKS.includes(rank) && !used.has(rank))) return;
+      pair.forEach((rank) => used.add(rank));
+      result.push(normalizePair(pair));
+    });
+    return result;
+  }
+
   global.Lineups = {
     RANKS,
     NOT_IN_LAST_PAIR,
+    MAX_FIXED_PAIRS,
+    normalizePair,
     pairSum,
     pairings,
     isAllowed,
@@ -122,5 +148,7 @@
     allowedLineups,
     evaluate,
     evaluateAll,
+    containsPairs,
+    sanitizeFixedPairs,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

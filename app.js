@@ -2,33 +2,51 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'tennis-doppel:names';
+  const NAMES_KEY = 'tennis-doppel:names';
+  const FIXED_PAIRS_KEY = 'tennis-doppel:fixed-pairs';
   const RANKS = Lineups.RANKS;
   const EVALUATIONS = Lineups.evaluateAll();
 
   const inputs = Array.from(document.querySelectorAll('[data-rank]'));
+  const fixedPairsHint = document.getElementById('fixed-pairs-hint');
+  const fixedPairsList = document.getElementById('fixed-pairs');
+  const pairChoices = document.getElementById('pair-choices');
   const summary = document.getElementById('summary');
   const results = document.getElementById('results');
 
   let names = loadNames();
+  let fixedPairs = Lineups.sanitizeFixedPairs(load(FIXED_PAIRS_KEY));
+  let selectedRank = null; // first player of a pair that is being picked
 
   // ---------- Storage (convenience only, errors are ignored) ----------
 
-  function loadNames() {
+  function load(key) {
     try {
-      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (Array.isArray(stored)) {
-        return RANKS.map((_, i) => (typeof stored[i] === 'string' ? stored[i] : ''));
-      }
-    } catch (e) { /* ignore */ }
-    return RANKS.map(() => '');
+      return JSON.parse(localStorage.getItem(key));
+    } catch (e) {
+      return null;
+    }
   }
 
-  function saveNames() {
+  function save(key, value, isEmpty) {
     try {
-      if (names.every((n) => n.trim() === '')) localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify(names));
+      if (isEmpty) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
     } catch (e) { /* ignore */ }
+  }
+
+  function loadNames() {
+    const stored = load(NAMES_KEY);
+    return RANKS.map((_, i) => (Array.isArray(stored) && typeof stored[i] === 'string' ? stored[i] : ''));
+  }
+
+  function hasNames() {
+    return names.some((n) => n.trim() !== '');
+  }
+
+  function saveAll() {
+    save(NAMES_KEY, names, !hasNames());
+    save(FIXED_PAIRS_KEY, fixedPairs, fixedPairs.length === 0);
   }
 
   // ---------- Helpers ----------
@@ -52,6 +70,74 @@
     return parts.length <= 1 ? parts.join('') : parts.slice(0, -1).join(', ') + ' und ' + parts[parts.length - 1];
   }
 
+  function playerLabel(rank) {
+    return el('span', 'player', [el('span', 'rank', [rank]), el('span', 'player-name', [displayName(rank)])]);
+  }
+
+  // ---------- Fixed pairs ----------
+
+  const choiceButtons = RANKS.map((rank) => {
+    const button = el('button', 'choice');
+    button.type = 'button';
+    button.addEventListener('click', () => choosePlayer(rank));
+    pairChoices.append(button);
+    return button;
+  });
+
+  function choosePlayer(rank) {
+    if (selectedRank === null) {
+      selectedRank = rank;
+    } else if (selectedRank === rank) {
+      selectedRank = null;
+    } else {
+      fixedPairs = [...fixedPairs, Lineups.normalizePair([selectedRank, rank])];
+      selectedRank = null;
+      saveAll();
+    }
+    render();
+    // The tapped button disappears once the pair is complete: keep keyboard focus nearby.
+    if (choiceButtons[rank - 1].hidden || pairChoices.hidden) fixedPairsList.lastChild.querySelector('button').focus();
+  }
+
+  function removeFixedPair(pair) {
+    fixedPairs = fixedPairs.filter((p) => p !== pair);
+    saveAll();
+    render();
+    choiceButtons[pair[0] - 1].focus();
+  }
+
+  function fixedPairsHintText() {
+    if (selectedRank !== null) return 'Partner für ' + displayName(selectedRank) + ' wählen.';
+    if (fixedPairs.length === Lineups.MAX_FIXED_PAIRS) {
+      const rest = RANKS.filter((rank) => !fixedPairs.flat().includes(rank));
+      return 'Damit spielen auch ' + joinList(rest.map(displayName)) + ' zusammen.';
+    }
+    return fixedPairs.length === 0 ? 'Zwei Spieler antippen, die zusammen spielen sollen.' : '';
+  }
+
+  function renderFixedPairs() {
+    fixedPairsHint.textContent = fixedPairsHintText();
+
+    fixedPairsList.replaceChildren(...fixedPairs.map((pair) => {
+      const remove = el('button', 'remove', ['✕']);
+      remove.type = 'button';
+      remove.setAttribute('aria-label', joinList(pair.map(displayName)) + ' lösen');
+      remove.addEventListener('click', () => removeFixedPair(pair));
+      return el('li', 'fixed-pair', [
+        el('span', 'players', [playerLabel(pair[0]), '+', playerLabel(pair[1])]),
+        remove,
+      ]);
+    }));
+
+    pairChoices.hidden = fixedPairs.length === Lineups.MAX_FIXED_PAIRS;
+    choiceButtons.forEach((button, i) => {
+      const rank = RANKS[i];
+      button.hidden = fixedPairs.flat().includes(rank);
+      button.setAttribute('aria-pressed', String(selectedRank === rank));
+      button.replaceChildren(playerLabel(rank));
+    });
+  }
+
   // ---------- Results ----------
 
   function renderCard(evaluation, number) {
@@ -65,8 +151,8 @@
       return el('li', tied ? 'pair tie' : 'pair', [
         el('span', 'position', ['D' + (i + 1)]),
         el('span', 'players', [
-          el('span', 'player', [el('span', 'rank', [pair[0]]), ' ' + displayName(pair[0])]),
-          el('span', 'player', [el('span', 'rank', [pair[1]]), ' ' + displayName(pair[1])]),
+          playerLabel(pair[0]),
+          playerLabel(pair[1]),
         ]),
         sum,
       ]);
@@ -74,7 +160,7 @@
 
     const header = el('div', 'card-header', [
       el('span', 'card-title', ['Paarung ' + number]),
-      el('span', 'count', [count === 1 ? '1 Aufstellung' : count + ' Aufstellungen']),
+      el('span', 'count', [lineupCountText(count)]),
     ]);
 
     const lastIndex = pairs.length - 1;
@@ -92,10 +178,25 @@
     return el('article', 'card', [header, list, ...notes]);
   }
 
+  function lineupCountText(count) {
+    return count === 1 ? '1 Aufstellung' : count + ' Aufstellungen';
+  }
+
+  function renderResults() {
+    // Cards keep their number from the full list, so a pairing is always called the same.
+    const visible = EVALUATIONS
+      .map((evaluation, i) => ({ evaluation, number: i + 1 }))
+      .filter(({ evaluation }) => Lineups.containsPairs(evaluation.pairs, fixedPairs));
+    const lineupCount = visible.reduce((total, { evaluation }) => total + evaluation.count, 0);
+    const filtered = visible.length < EVALUATIONS.length;
+    summary.textContent = (filtered ? visible.length + ' von ' : '') + EVALUATIONS.length +
+      ' Paarungen · ' + lineupCountText(lineupCount);
+    results.replaceChildren(...visible.map(({ evaluation, number }) => renderCard(evaluation, number)));
+  }
+
   function render() {
-    const lineupCount = EVALUATIONS.reduce((total, e) => total + e.count, 0);
-    summary.textContent = EVALUATIONS.length + ' Paarungen · ' + lineupCount + ' Aufstellungen';
-    results.replaceChildren(...EVALUATIONS.map((e, i) => renderCard(e, i + 1)));
+    renderFixedPairs();
+    renderResults();
   }
 
   // ---------- Events ----------
@@ -104,7 +205,7 @@
     input.value = names[i];
     input.addEventListener('input', () => {
       names[i] = input.value;
-      saveNames();
+      saveAll();
       render();
     });
     input.addEventListener('keydown', (e) => {
@@ -115,12 +216,14 @@
     });
   });
 
-  document.getElementById('clear-names').addEventListener('click', () => {
-    if (names.every((n) => n.trim() === '')) return;
-    if (!confirm('Alle Namen löschen?')) return;
+  document.getElementById('clear-all').addEventListener('click', () => {
+    if (!hasNames() && fixedPairs.length === 0 && selectedRank === null) return;
+    if (!confirm('Alle Namen und festen Paare löschen?')) return;
     names = RANKS.map(() => '');
+    fixedPairs = [];
+    selectedRank = null;
     inputs.forEach((input) => { input.value = ''; });
-    saveNames();
+    saveAll();
     render();
   });
 
