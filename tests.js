@@ -234,6 +234,27 @@
     assertEqual(Lineups.sanitizeSides(null), [null, null, null, null, null, null]);
   });
 
+  // ---------- Reordering ----------
+  test('moveItem moves one item and keeps the order of the others', () => {
+    const list = ['a', 'b', 'c', 'd', 'e', 'f'];
+    assertEqual(Lineups.moveItem(list, 1, 5), ['a', 'c', 'd', 'e', 'f', 'b']);
+    assertEqual(Lineups.moveItem(list, 4, 0), ['e', 'a', 'b', 'c', 'd', 'f']);
+    assertEqual(Lineups.moveItem(list, 2, 2), list);
+    assertEqual(list, ['a', 'b', 'c', 'd', 'e', 'f'], 'input unchanged');
+  });
+
+  test('rankAfterMove matches moveItem for every possible move', () => {
+    const players = ['a', 'b', 'c', 'd', 'e', 'f'];
+    for (let from = 1; from <= 6; from++) {
+      for (let to = 1; to <= 6; to++) {
+        const moved = Lineups.moveItem(players, from - 1, to - 1);
+        players.forEach((player, i) => {
+          assertEqual(moved[Lineups.rankAfterMove(i + 1, from, to) - 1], player, from + ' to ' + to);
+        });
+      }
+    }
+  });
+
   // ---------- Output ----------
   const failed = results.filter((r) => !r.ok);
   const status = document.getElementById('status');

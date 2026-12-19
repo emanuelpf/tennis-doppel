@@ -127,6 +127,101 @@
     });
   }
 
+  // ---------- Reordering ----------
+
+  const playersList = document.getElementById('players');
+  const playersHint = document.getElementById('players-hint');
+  const reorderToggle = document.getElementById('reorder');
+  const rows = inputs.map((input) => input.closest('li'));
+  let reordering = false;
+  let drag = null; // { from, to, startY, rowHeight, pointerId } while a player is dragged
+
+  const handles = rows.map((row, i) => {
+    const handle = el('button', 'handle', ['≡']);
+    handle.type = 'button';
+    handle.addEventListener('pointerdown', (e) => startDrag(e, i));
+    handle.addEventListener('keydown', (e) => {
+      const to = i + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0);
+      if (to === i || !rows[to]) return;
+      e.preventDefault();
+      movePlayer(i, to);
+    });
+    row.append(handle);
+    return handle;
+  });
+
+  /** Moves a player to another position (0-based); side and fixed pair move along. */
+  function movePlayer(from, to) {
+    names = Lineups.moveItem(names, from, to);
+    sides = Lineups.moveItem(sides, from, to);
+    fixedPairs = fixedPairs.map((pair) =>
+      Lineups.normalizePair(pair.map((rank) => Lineups.rankAfterMove(rank, from + 1, to + 1))));
+    selectedRank = null;
+    pickedNumber = null;
+    inputs.forEach((input, i) => { input.value = names[i]; });
+    saveAll();
+    render();
+    handles[to].focus({ preventScroll: true });
+  }
+
+  function startDrag(e, index) {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    drag = {
+      from: index,
+      to: index,
+      startY: e.clientY,
+      rowHeight: rows[1].offsetTop - rows[0].offsetTop,
+      pointerId: e.pointerId,
+    };
+    playersList.classList.add('sorting');
+    rows[index].classList.add('dragging');
+  }
+
+  function moveDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const { from, rowHeight } = drag;
+    const offset = Math.min(Math.max(e.clientY - drag.startY, -from * rowHeight), (rows.length - 1 - from) * rowHeight);
+    const to = from + Math.round(offset / rowHeight);
+    drag.to = to;
+    rows.forEach((row, i) => {
+      const shift = i === from ? offset : (Lineups.rankAfterMove(i, from, to) - i) * rowHeight;
+      row.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+    });
+  }
+
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const { from, to } = drag;
+    drag = null;
+    playersList.classList.remove('sorting');
+    rows.forEach((row) => {
+      row.classList.remove('dragging');
+      row.style.transform = '';
+    });
+    if (e.type === 'pointerup' && to !== from) movePlayer(from, to);
+  }
+
+  window.addEventListener('pointermove', moveDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  reorderToggle.addEventListener('click', () => {
+    reordering = !reordering;
+    render();
+  });
+
+  function renderReordering() {
+    playersList.classList.toggle('reordering', reordering);
+    inputs.forEach((input) => { input.readOnly = reordering; });
+    handles.forEach((handle, i) => handle.setAttribute('aria-label', displayName(RANKS[i]) + ' verschieben'));
+    reorderToggle.hidden = !hasNames() && !reordering;
+    reorderToggle.textContent = reordering ? 'Fertig' : 'Reihenfolge ändern';
+    reorderToggle.setAttribute('aria-pressed', String(reordering));
+    playersHint.textContent = reordering
+      ? 'Spieler am Griff ≡ an die neue Stelle ziehen.'
+      : '6 Spieler in Meldereihenfolge eintragen.';
+  }
+
   // ---------- Fixed pairs ----------
 
   const choiceButtons = RANKS.map((rank) => {
@@ -197,8 +292,23 @@
 
   // ---------- Results ----------
 
+  /** Which doubles may swap places, e.g. "D1 und D2 tauschbar"; empty if the order is fixed. */
+  function swapText({ pairs, tieGroups, lockedFromLast }) {
+    const lastIndex = pairs.length - 1;
+    return tieGroups.map((group) => {
+      const positions = group.length > 2
+        ? 'D' + (group[0] + 1) + '–D' + (group[group.length - 1] + 1)
+        : joinList(group.map((pos) => 'D' + (pos + 1)));
+      const locked = group.includes(lastIndex) ? lockedFromLast : [];
+      const restriction = locked.length === 0 ? '' :
+        ', ' + joinList(locked.map((r) => displayName(r) + ' (' + r + ')')) +
+        ' nicht in D' + (lastIndex + 1);
+      return positions + ' tauschbar' + restriction;
+    }).join(', ');
+  }
+
   function renderCard(evaluation, number) {
-    const { pairs, sums, tieGroups, lockedFromLast, count } = evaluation;
+    const { pairs, sums, tieGroups, count } = evaluation;
     const tiedPositions = new Set(tieGroups.flat());
 
     const list = el('ol', 'pair-list', pairs.map((pair, i) => {
@@ -215,24 +325,57 @@
       ]);
     }));
 
-    const header = el('div', 'card-header', [
-      el('span', 'card-title', ['Paarung ' + number]),
-      el('span', 'count', [lineupCountText(count)]),
+    const shareButton = el('button', 'share', [
+      document.getElementById('share-icon').content.firstElementChild.cloneNode(true),
     ]);
+    shareButton.type = 'button';
+    shareButton.setAttribute('aria-label', 'Paarung ' + number + ' teilen');
+    shareButton.addEventListener('click', () => share(shareText(evaluation)));
 
-    const lastIndex = pairs.length - 1;
-    const notes = tieGroups.map((group) => {
-      const positions = group.length > 2
-        ? 'D' + (group[0] + 1) + '–D' + (group[group.length - 1] + 1)
-        : joinList(group.map((pos) => 'D' + (pos + 1)));
-      const locked = group.includes(lastIndex) ? lockedFromLast : [];
-      const restriction = locked.length === 0 ? '' :
-        ', ' + joinList(locked.map((r) => displayName(r) + ' (' + r + ')')) +
-        ' nicht in D' + (lastIndex + 1);
-      return el('p', 'note', [positions + ' tauschbar' + restriction]);
-    });
+    const card = el('article', 'card pairing', [
+      el('div', 'card-side', [el('span', 'card-number', [number]), shareButton]),
+      el('div', 'card-body', [
+        list,
+        ...(count > 1 ? [el('p', 'note', [count + ' Möglichkeiten: ' + swapText(evaluation)])] : []),
+      ]),
+    ]);
+    card.setAttribute('aria-label', 'Paarung ' + number);
+    return card;
+  }
 
-    return el('article', 'card', [header, list, ...notes]);
+  // ---------- Sharing ----------
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function showToast(message) {
+    toast.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.textContent = ''; }, 2500);
+  }
+
+  function shareText(evaluation) {
+    const lines = evaluation.pairs.map((pair, i) => 'D' + (i + 1) + ': ' + pair.map(displayName).join(' + '));
+    const swap = swapText(evaluation);
+    return ['Doppelaufstellung', ...lines, ...(swap ? ['(' + swap + ')'] : [])].join('\n');
+  }
+
+  /** Opens the share menu of the device, or copies the text where there is none. */
+  async function share(text) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return; // closed by the user
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Aufstellung kopiert');
+    } catch (e) {
+      showToast('Teilen ist hier nicht möglich');
+    }
   }
 
   function lineupCountText(count) {
@@ -324,6 +467,7 @@
   function render() {
     renderNamesMissing();
     renderSides();
+    renderReordering();
     renderFixedPairs();
     renderResults();
     renderRandom();
@@ -370,6 +514,7 @@
     fixedPairs = [];
     selectedRank = null;
     pickedNumber = null;
+    reordering = false;
     revealed = false;
     inputs.forEach((input) => { input.value = ''; });
     saveAll();
