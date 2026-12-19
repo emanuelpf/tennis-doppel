@@ -10,6 +10,7 @@
     { side: Lineups.FOREHAND, short: 'VH', label: 'Vorhand' },
     { side: Lineups.BACKHAND, short: 'RH', label: 'Rückhand' },
   ];
+  const EXAMPLE_NAMES = ['Anna', 'Ben', 'Carla', 'David', 'Eva', 'Finn'];
   const RANKS = Lineups.RANKS;
   const EVALUATIONS = Lineups.evaluateAll();
 
@@ -22,6 +23,7 @@
   const pairChoices = document.getElementById('pair-choices');
   const summary = document.getElementById('summary');
   const results = document.getElementById('results');
+  const fillExamples = document.getElementById('fill-examples');
 
   let names = loadNames();
   let fixedPairs = Lineups.sanitizeFixedPairs(load(FIXED_PAIRS_KEY));
@@ -465,6 +467,7 @@
   }
 
   function render() {
+    fillExamples.hidden = hasNames(); // never overwrite entered names
     renderNamesMissing();
     renderSides();
     renderReordering();
@@ -491,11 +494,24 @@
     });
   });
 
+  const help = document.getElementById('help');
   const helpToggle = document.getElementById('help-toggle');
-  helpToggle.addEventListener('click', () => {
-    const help = document.getElementById('help');
-    help.hidden = !help.hidden;
-    helpToggle.setAttribute('aria-expanded', String(!help.hidden));
+
+  function showHelp(visible) {
+    help.hidden = !visible;
+    helpToggle.setAttribute('aria-expanded', String(visible));
+  }
+
+  helpToggle.addEventListener('click', () => showHelp(help.hidden));
+
+  fillExamples.addEventListener('click', () => {
+    names = EXAMPLE_NAMES.slice();
+    revealed = true;
+    inputs.forEach((input, i) => { input.value = names[i]; });
+    saveAll();
+    render();
+    showHelp(false);
+    helpToggle.focus(); // the tapped button disappears
   });
 
   document.getElementById('skip-names').addEventListener('click', () => {
