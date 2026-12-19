@@ -28,6 +28,7 @@
   let sides = Lineups.sanitizeSides(load(SIDES_KEY));
   // Once shown, the lineups stay visible while names are edited, until everything is cleared.
   let revealed = load(REVEALED_KEY) === true || missingNames() === 0 || fixedPairs.length > 0;
+  let pickedNumber = null; // number of the randomly picked pairing
   let selectedRank = null; // first player of a pair that is being picked
 
   // ---------- Storage (convenience only, errors are ignored) ----------
@@ -256,6 +257,15 @@
     return who + pairCount + ' Doppel. Nimm bei mindestens ' + remedy;
   }
 
+  /** Pairings that fit the fixed pairs and sides. */
+  function visiblePairings() {
+    // Cards keep their number from the full list, so a pairing is always called the same.
+    return EVALUATIONS
+      .map((evaluation, i) => ({ evaluation, number: i + 1 }))
+      .filter(({ evaluation: { pairs } }) =>
+        Lineups.containsPairs(pairs, fixedPairs) && Lineups.sidesFit(pairs, sides, fixedPairs));
+  }
+
   function renderResults() {
     const conflict = Lineups.findSideConflict(sides, fixedPairs);
     if (conflict) {
@@ -264,17 +274,46 @@
       return;
     }
 
-    // Cards keep their number from the full list, so a pairing is always called the same.
-    const visible = EVALUATIONS
-      .map((evaluation, i) => ({ evaluation, number: i + 1 }))
-      .filter(({ evaluation: { pairs } }) =>
-        Lineups.containsPairs(pairs, fixedPairs) && Lineups.sidesFit(pairs, sides, fixedPairs));
+    const visible = visiblePairings();
     const lineupCount = visible.reduce((total, { evaluation }) => total + evaluation.count, 0);
     const filtered = visible.length < EVALUATIONS.length;
     summary.textContent = (filtered ? visible.length + ' von ' : '') + EVALUATIONS.length +
       ' Paarungen · ' + lineupCountText(lineupCount);
     results.replaceChildren(...visible.map(({ evaluation, number }) => renderCard(evaluation, number)));
   }
+
+  // ---------- Random pick ----------
+
+  const randomPick = document.getElementById('random-pick');
+  const randomHide = document.getElementById('random-hide');
+
+  function pickRandom() {
+    // Never the same pairing twice in a row, otherwise a new pick looks broken.
+    const candidates = visiblePairings().filter(({ number }) => number !== pickedNumber);
+    pickedNumber = candidates[Math.floor(Math.random() * candidates.length)].number;
+    renderRandom();
+  }
+
+  function renderRandom() {
+    const visible = visiblePairings();
+    const picked = visible.find(({ number }) => number === pickedNumber);
+    if (!picked) pickedNumber = null; // no longer fits the input
+    document.getElementById('random').hidden = visible.length < 2;
+    document.getElementById('random-answer').textContent =
+      picked ? 'Der Zufallsgenerator sagt: Nehmt Paarung ' + picked.number + '!' : '';
+    document.getElementById('random-card').replaceChildren(
+      ...(picked ? [renderCard(picked.evaluation, picked.number)] : []));
+    randomHide.hidden = !picked;
+    randomPick.textContent = picked ? 'Nochmal fragen' : 'Zufallsgenerator fragen';
+  }
+
+  randomPick.addEventListener('click', pickRandom);
+
+  randomHide.addEventListener('click', () => {
+    pickedNumber = null;
+    renderRandom();
+    randomPick.focus({ preventScroll: true }); // the tapped button disappears
+  });
 
   function renderNamesMissing() {
     namesMissing.hidden = revealed;
@@ -287,6 +326,7 @@
     renderSides();
     renderFixedPairs();
     renderResults();
+    renderRandom();
   }
 
   // ---------- Events ----------
@@ -329,6 +369,7 @@
     sides = RANKS.map(() => null);
     fixedPairs = [];
     selectedRank = null;
+    pickedNumber = null;
     revealed = false;
     inputs.forEach((input) => { input.value = ''; });
     saveAll();

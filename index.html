@@ -18,7 +18,7 @@
 
     <div id="help" class="help" hidden>
       <p><strong>Namen:</strong> 6 Spieler in Meldereihenfolge eintragen. Du kannst sie jederzeit ändern.</p>
-      <p><strong>VH / RH (optional):</strong> Zwei Spieler mit derselben Seite werden nicht zusammen aufgestellt. Nochmal antippen hebt die Auswahl auf, ohne Auswahl gelten beide Seiten.</p>
+      <p><strong>VH / RH (optional):</strong> Vorhand- oder Rückhandseite. Zwei Spieler mit derselben Seite werden nicht zusammen aufgestellt. Nochmal antippen hebt die Auswahl auf, ohne Auswahl gelten beide Seiten.</p>
       <p><strong>Feste Paare (optional):</strong> Zwei Spieler antippen, die unbedingt zusammen spielen sollen, z.B. weil sie ein starkes oder wichtiges Doppel sind. Funktioniert auch, wenn sie dieselbe Seite angegeben haben. ✕ löst das Paar.</p>
       <p>Aufstellungen, die nicht zu deinen Angaben passen, fallen automatisch raus.</p>
       <p><strong>Leeren</strong> löscht alle Eingaben. Bis dahin bleiben sie auf diesem Gerät gespeichert.</p>
@@ -29,7 +29,7 @@
         <h2 id="players-title">Wer spielt Doppel?</h2>
         <button type="button" id="clear-all" class="text-button">Leeren</button>
       </div>
-      <p class="hint">6 Spieler in Meldereihenfolge eintragen.<br>Optional: Vorhand- (VH) oder Rückhandseite (RH) wählen.</p>
+      <p class="hint">6 Spieler in Meldereihenfolge eintragen.</p>
       <ol class="inputs">
         <li><label for="player-1" class="rank">1</label><input id="player-1" data-rank="1" type="text" placeholder="Spieler 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-2" class="rank">2</label><input id="player-2" data-rank="2" type="text" placeholder="Spieler 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
@@ -54,9 +54,19 @@
       </section>
 
       <section aria-labelledby="results-title">
-        <h2 id="results-title">Erlaubte Aufstellungen</h2>
+        <h2 id="results-title">Mögliche Aufstellungen</h2>
         <p class="summary" id="summary" aria-live="polite"></p>
         <div id="results"></div>
+      </section>
+
+      <section id="random" aria-labelledby="random-title">
+        <h2 id="random-title">Ihr könnt euch nicht entscheiden?</h2>
+        <p class="random-answer" id="random-answer" role="status"></p>
+        <div id="random-card"></div>
+        <div class="button-row">
+          <button type="button" id="random-pick" class="secondary-button"></button>
+          <button type="button" id="random-hide" class="secondary-button">Ausblenden</button>
+        </div>
       </section>
     </div>
   </main>

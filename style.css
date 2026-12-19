@@ -129,6 +129,8 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 
+.button-row { display: flex; gap: 0.5rem; }
+
 /* Rank badge (Platzziffer) */
 .rank {
   display: inline-flex;
@@ -240,6 +242,10 @@ button { font: inherit; color: inherit; }
 }
 
 .conflict { margin: 0; }
+
+.random-answer { margin: 0.4rem 0 0.75rem; }
+.random-answer:empty { margin: 0 0 0.5rem; }
+#random-card .card { margin-bottom: 0.75rem; }
 
 .card-header {
   display: flex;
