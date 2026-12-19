@@ -107,6 +107,7 @@ section { margin-bottom: 1.75rem; }
 }
 .help p { margin: 0; }
 .help p + p { margin-top: 0.6rem; }
+.help .secondary-button { margin-top: 0.75rem; }
 
 .row {
   display: flex;

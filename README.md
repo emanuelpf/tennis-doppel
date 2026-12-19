@@ -17,6 +17,7 @@ Zwei Spieler derselben Seite spielen dann nicht zusammen, außer sie sind als fe
 
 Die Reihenfolge der Spieler lässt sich durch Ziehen ändern, Seite und festes Paar wandern mit.
 Jede Aufstellung lässt sich als Text teilen.
+Zum Ausprobieren trägt die Hilfe (i) auf Wunsch Beispielnamen ein, solange noch keine Namen eingegeben sind.
 
 Namen, Seiten und feste Paare werden nur lokal im Browser gespeichert.
 
