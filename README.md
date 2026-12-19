@@ -15,6 +15,9 @@ Angezeigt werden dann nur noch die dazu passenden Aufstellungen.
 Vorhand/Rückhand: Pro Spieler lässt sich mit VH oder RH eine Seite angeben, ohne Angabe gelten beide.
 Zwei Spieler derselben Seite spielen dann nicht zusammen, außer sie sind als festes Paar festgelegt.
 
+Die Reihenfolge der Spieler lässt sich durch Ziehen ändern, Seite und festes Paar wandern mit.
+Jede Aufstellung lässt sich als Text teilen.
+
 Namen, Seiten und feste Paare werden nur lokal im Browser gespeichert.
 
 Tests: [`tests.html`](tests.html) im Browser öffnen.

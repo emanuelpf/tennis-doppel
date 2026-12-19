@@ -6,7 +6,18 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#005c32" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111814" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Alle möglichen Doppelaufstellungen für 6er-Mannschaften im Tennis.">
   <title>Doppelaufstellung</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Doppelaufstellung">
+  <meta property="og:description" content="Alle möglichen Doppelaufstellungen für 6er-Mannschaften im Tennis.">
+  <meta property="og:url" content="https://emanuelpf.github.io/tennis-doppel/">
+  <meta property="og:image" content="https://emanuelpf.github.io/tennis-doppel/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,9 +30,11 @@
 
     <div id="help" class="help" hidden>
       <p><strong>Namen:</strong> 6 Spieler in Meldereihenfolge eintragen. Du kannst sie jederzeit ändern.</p>
+      <p><strong>Reihenfolge ändern:</strong> Spieler am Griff ≡ an die neue Stelle ziehen. VH / RH und festes Paar wandern mit.</p>
       <p><strong>VH / RH (optional):</strong> Vorhand- oder Rückhandseite. Zwei Spieler mit derselben Seite werden nicht zusammen aufgestellt. Nochmal antippen hebt die Auswahl auf, ohne Auswahl gelten beide Seiten.</p>
       <p><strong>Feste Paare (optional):</strong> Zwei Spieler antippen, die unbedingt zusammen spielen sollen, z.B. weil sie ein starkes oder wichtiges Doppel sind. Funktioniert auch, wenn sie dieselbe Seite angegeben haben. ✕ löst das Paar.</p>
       <p>Aufstellungen, die nicht zu deinen Angaben passen, fallen automatisch raus.</p>
+      <p><strong>Teilen:</strong> Das Symbol an jeder Aufstellung schickt sie als Text, z.B. in eure Mannschaftsgruppe.</p>
       <p><strong>Leeren</strong> löscht alle Eingaben. Bis dahin bleiben sie auf diesem Gerät gespeichert.</p>
     </div>
 
@@ -30,8 +43,8 @@
         <h2 id="players-title">Wer spielt Doppel?</h2>
         <button type="button" id="clear-all" class="text-button">Leeren</button>
       </div>
-      <p class="hint">6 Spieler in Meldereihenfolge eintragen.</p>
-      <ol class="inputs">
+      <p class="hint" id="players-hint">6 Spieler in Meldereihenfolge eintragen.</p>
+      <ol class="inputs" id="players">
         <li><label for="player-1" class="rank">1</label><input id="player-1" data-rank="1" type="text" placeholder="Spieler 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-2" class="rank">2</label><input id="player-2" data-rank="2" type="text" placeholder="Spieler 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-3" class="rank">3</label><input id="player-3" data-rank="3" type="text" placeholder="Spieler 3" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
@@ -39,6 +52,7 @@
         <li><label for="player-5" class="rank">5</label><input id="player-5" data-rank="5" type="text" placeholder="Spieler 5" autocomplete="off" autocapitalize="words" enterkeyhint="next"></li>
         <li><label for="player-6" class="rank">6</label><input id="player-6" data-rank="6" type="text" placeholder="Spieler 6" autocomplete="off" autocapitalize="words" enterkeyhint="done"></li>
       </ol>
+      <button type="button" id="reorder" class="text-button reorder" aria-pressed="false" hidden></button>
     </section>
 
     <div id="names-missing" hidden>
@@ -71,6 +85,12 @@
       </section>
     </div>
   </main>
+
+  <p class="toast" id="toast" role="status"></p>
+
+  <template id="share-icon">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>
+  </template>
 
   <script src="logic.js"></script>
   <script src="app.js"></script>

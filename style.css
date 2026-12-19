@@ -188,6 +188,35 @@ button { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Reordering */
+.reorder { margin: 0.25rem 0 0 -0.5rem; }
+
+.handle {
+  display: none;
+  width: 92px; /* same as the two side buttons it replaces, so nothing jumps */
+  height: 48px;
+  flex-shrink: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none; /* dragging must not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.reordering .handle { display: block; }
+.reordering .sides { display: none; }
+.reordering input { pointer-events: none; }
+.sorting li { transition: transform 0.15s; }
+.sorting .dragging { position: relative; z-index: 1; transition: none; }
+.dragging .handle { background: var(--accent); border-color: var(--accent); color: var(--surface); cursor: grabbing; }
+.dragging input { border-color: var(--accent); }
+
 /* Fixed pairs */
 .hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0.6rem; }
 .hint:empty { display: none; }
@@ -235,7 +264,7 @@ button { font: inherit; color: inherit; }
 .choice .player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side[aria-pressed="true"], .choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 
-.back:focus-visible, .help-toggle:focus-visible, .secondary-button:focus-visible, .side:focus-visible, .remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.back:focus-visible, .share:focus-visible, .handle:focus-visible, .text-button:focus-visible, .help-toggle:focus-visible, .secondary-button:focus-visible, .side:focus-visible, .remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Results */
 .summary { font-weight: 600; margin: 0.4rem 0 0.75rem; }
@@ -255,24 +284,48 @@ button { font: inherit; color: inherit; }
 .random-answer:empty { margin: 0 0 0.5rem; }
 #random-card .card { margin-bottom: 0.75rem; }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.4rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.card-title { font-weight: 600; }
+.pairing { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.4rem; padding: 0.5rem; }
 
-.pair-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.card-side { display: flex; flex-direction: column; align-items: center; }
+/* Square, so it is not mistaken for a round rank badge */
+.card-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: 0.15rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: auto -4px 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pair-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
 
 .pair {
   display: grid;
-  grid-template-columns: 2.2rem 1fr auto;
+  grid-template-columns: 1.6rem 1fr auto;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.5rem;
+  gap: 0.4rem;
+  padding: 0.3rem 0.4rem;
   border-radius: 8px;
   border-left: 4px solid transparent;
 }
@@ -286,9 +339,24 @@ button { font: inherit; color: inherit; }
 .sum {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  min-width: 2.5rem;
+  min-width: 2rem;
   text-align: right;
 }
 .pair.tie .sum { color: var(--tie); }
 
-.note { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--tie); }
+.note { margin: 0.3rem 0 0.1rem; padding-left: 0.65rem; font-size: 0.85rem; color: var(--tie); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  transform: translateX(-50%);
+  background: var(--text);
+  border-radius: var(--radius);
+  color: var(--bg);
+  white-space: nowrap;
+}
+.toast:empty { display: none; }

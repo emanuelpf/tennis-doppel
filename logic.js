@@ -136,6 +136,21 @@
     return result;
   }
 
+  /** Copy of the list with the item at index `from` moved to index `to`. */
+  function moveItem(list, from, to) {
+    const result = list.slice();
+    result.splice(to, 0, ...result.splice(from, 1));
+    return result;
+  }
+
+  /** The rank a player has after the player at rank `from` moved to rank `to`. */
+  function rankAfterMove(rank, from, to) {
+    if (rank === from) return to;
+    if (from < rank && rank <= to) return rank - 1;
+    if (to <= rank && rank < from) return rank + 1;
+    return rank;
+  }
+
   const FOREHAND = 'forehand';
   const BACKHAND = 'backhand';
 
@@ -187,6 +202,8 @@
     evaluateAll,
     containsPairs,
     sanitizeFixedPairs,
+    moveItem,
+    rankAfterMove,
     FOREHAND,
     BACKHAND,
     sanitizeSides,
