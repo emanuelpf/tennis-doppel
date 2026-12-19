@@ -54,6 +54,14 @@ h2 { font-size: 1.05rem; margin: 0; }
 h2:focus { outline: none; }
 section { margin-bottom: 1.75rem; }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
 .title-row {
   display: flex;
   align-items: center;
@@ -227,7 +235,7 @@ button { font: inherit; color: inherit; }
 .choice .player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side[aria-pressed="true"], .choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 
-.help-toggle:focus-visible, .secondary-button:focus-visible, .side:focus-visible, .remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.back:focus-visible, .help-toggle:focus-visible, .secondary-button:focus-visible, .side:focus-visible, .remove:focus-visible, .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Results */
 .summary { font-weight: 600; margin: 0.4rem 0 0.75rem; }
